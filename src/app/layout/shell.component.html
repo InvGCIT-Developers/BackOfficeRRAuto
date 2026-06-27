@@ -1,0 +1,42 @@
+<div class="flex h-full min-h-screen">
+  <!-- Sidebar -->
+  <aside class="hidden w-64 shrink-0 flex-col bg-neutral-900 text-neutral-300 md:flex">
+    <div class="flex items-center gap-2 px-5 py-5 text-white">
+      <div class="grid h-9 w-9 place-items-center rounded-lg bg-white font-extrabold text-neutral-900">RR</div>
+      <div class="leading-tight">
+        <div class="text-sm font-bold text-white">GCIT Backoffice</div>
+        <div class="text-[11px] text-neutral-400">Retiros &amp; Recargas</div>
+      </div>
+    </div>
+    <nav class="flex-1 space-y-1 px-3 py-2">
+      @for (n of nav; track n.ruta) {
+        @if ((n.ruta !== 'usuarios' && n.ruta !== 'configuracion' && n.ruta !== 'topes' && n.ruta !== 'auditlogs') || esAdministrador()) {
+          <a [routerLink]="n.ruta" routerLinkActive="bg-white text-neutral-900"
+             class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-neutral-800 hover:text-white">
+            <span class="w-5 text-center">{{ n.icono }}</span>{{ n.label }}
+          </a>
+        }
+      }
+    </nav>
+    <div class="px-5 py-4 text-[11px] text-neutral-500">v1.0 · {{ site() || '—' }}</div>
+  </aside>
+
+  <!-- Contenido -->
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="sticky top-0 z-10 flex items-center justify-between border-b border-neutral-200 bg-white/80 px-5 py-3 backdrop-blur">
+      <div class="flex items-center gap-3">
+        <span class="chip bg-neutral-900 text-white">{{ site() || 'sin site' }}</span>
+        <span class="text-sm text-neutral-500">Empresa activa</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-right leading-tight">
+          <div class="text-sm font-semibold">{{ usuario()?.nombres }} {{ usuario()?.apellidos }}</div>
+          <div class="text-[11px] text-neutral-500">{{ '@' + (usuario()?.nombreUsuario || '') }}</div>
+          <div class="text-[11px] text-neutral-400">{{ usuario()?.rol }}</div>
+        </div>
+        <button class="btn-ghost px-3 py-1.5" (click)="salir()">Salir</button>
+      </div>
+    </header>
+    <main class="flex-1 overflow-x-hidden p-5"><router-outlet /></main>
+  </div>
+</div>

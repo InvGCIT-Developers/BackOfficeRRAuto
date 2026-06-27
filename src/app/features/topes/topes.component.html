@@ -1,0 +1,10 @@
+<div class="max-w-3xl space-y-5">
+  <div><h2 class="text-xl font-extrabold">Topes por retiro</h2><p class="text-sm text-neutral-500">Limites almacenados en la BD de la empresa activa.</p></div>
+  @if (error()) { <div class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</div> }
+  @if (mensaje()) { <div class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">{{ mensaje() }}</div> }
+  <div class="card divide-y divide-neutral-100">
+    @for (t of topes; track t.moneda) { <div class="grid grid-cols-1 items-end gap-3 p-4 sm:grid-cols-3"><div><label class="label">Moneda</label><div class="chip bg-neutral-900 text-white">{{ t.moneda }}</div></div><div><label class="label">Monto maximo</label><input class="input" type="number" min="0.01" step="0.01" [(ngModel)]="t.montoMaximo" /></div><div class="text-xs text-neutral-400">Actualizado: {{ t.actualizadoUtc }}</div></div> }
+    @empty { <div class="p-8 text-center text-neutral-400">{{ cargando() ? 'Cargando...' : 'No hay topes configurados.' }}</div> }
+  </div>
+  <button class="btn-primary" [disabled]="guardando() || !topes.length" (click)="guardar()">{{ guardando() ? 'Guardando...' : 'Guardar topes' }}</button>
+</div>

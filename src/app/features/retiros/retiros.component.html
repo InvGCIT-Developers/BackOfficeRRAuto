@@ -1,0 +1,94 @@
+<div class="space-y-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h2 class="text-xl font-extrabold">Retiros</h2>
+      <p class="text-sm text-neutral-500">Listado de la empresa. Reintenta los que estén en espera o en error.</p>
+    </div>
+    <div class="flex gap-2">
+      <button class="btn-ghost" [disabled]="exportando()" (click)="exportar()">{{ exportando() ? 'Exportando…' : 'Exportar Excel' }}</button>
+      <button class="btn-ghost" (click)="cargar()">↻ Refrescar</button>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5">
+    <div>
+      <label class="label">Estado</label>
+      <select class="input" [(ngModel)]="estado" (change)="primera()">
+        <option [ngValue]="null">Todos</option>
+        @for (e of estados; track e.id) { <option [ngValue]="e.id">{{ e.nombre }}</option> }
+      </select>
+    </div>
+    <div class="lg:col-span-2">
+      <label class="label">Buscar</label>
+      <input class="input" [(ngModel)]="texto" (keyup.enter)="primera()" placeholder="referencia, cédula, cuenta, usuario…" />
+    </div>
+    <div>
+      <label class="label">Desde</label>
+      <input class="input" type="date" [(ngModel)]="desde" (change)="primera()" />
+    </div>
+    <div>
+      <label class="label">Hasta</label>
+      <input class="input" type="date" [(ngModel)]="hasta" (change)="primera()" />
+    </div>
+  </div>
+
+  @if (error()) { <div class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</div> }
+  @if (aviso()) { <div class="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{{ aviso() }}</div> }
+
+  <!-- Tabla -->
+  <div class="card overflow-x-auto">
+    <table class="min-w-full text-sm">
+      <thead class="border-b border-neutral-200 bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-500">
+        <tr>
+          <th class="px-4 py-3">Referencia</th>
+          <th class="px-4 py-3">Usuario</th>
+          <th class="px-4 py-3">Cédula / Cuenta</th>
+          <th class="px-4 py-3 text-right">Monto</th>
+          <th class="px-4 py-3">Estado</th>
+          <th class="px-4 py-3">Banco</th>
+          <th class="px-4 py-3">Fecha</th>
+          <th class="px-4 py-3 text-right">Acción</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-neutral-100">
+        @for (r of items(); track r.publicId) {
+          <tr class="hover:bg-neutral-50">
+            <td class="px-4 py-3 font-mono text-xs">{{ r.referenciaExterna }}</td>
+            <td class="px-4 py-3 font-medium">{{ r.usuario }}</td>
+            <td class="px-4 py-3 text-neutral-600">
+              <div>{{ r.cedula }}</div>
+              <div class="font-mono text-[11px] text-neutral-400">{{ r.cuenta || r.telefono }}</div>
+            </td>
+            <td class="px-4 py-3 text-right font-semibold">{{ r.monto | number:'1.2-2' }} <span class="text-[11px] text-neutral-400">{{ r.moneda }}</span></td>
+            <td class="px-4 py-3"><app-estado-badge [estado]="r.estado" [nombre]="r.estadoNombre" /></td>
+            <td class="px-4 py-3 text-neutral-600">
+              <div class="text-xs">{{ r.codigoRespuesta || '—' }}</div>
+              <div class="max-w-[16rem] truncate text-[11px] text-neutral-400" [title]="r.motivoRechazo || r.mensajeRespuesta || ''">
+                {{ r.motivoRechazo || r.mensajeRespuesta }}
+              </div>
+            </td>
+            <td class="px-4 py-3 text-xs text-neutral-500">{{ r.fechaSolicitud | date:'dd/MM HH:mm' }}</td>
+            <td class="px-4 py-3 text-right">
+              @if (r.puedeReconciliar) {
+                <button class="btn-primary px-3 py-1.5 text-xs" [disabled]="reconciliando() === r.publicId" (click)="reconciliar(r)">
+                  {{ reconciliando() === r.publicId ? 'Consultando...' : 'Reconsultar banco' }}
+                </button>
+              } @else if (r.puedeReintentar) {
+                <button class="btn-primary px-3 py-1.5 text-xs" [disabled]="reintentando() === r.publicId" (click)="reintentar(r)">
+                  {{ reintentando() === r.publicId ? '…' : 'Reintentar' }}
+                </button>
+              } @else { <span class="text-xs text-neutral-300">—</span> }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="8" class="px-4 py-10 text-center text-neutral-400">
+            {{ cargando() ? 'Cargando…' : 'Sin resultados' }}
+          </td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador [pagina]="pagina()" [totalPaginas]="totalPaginas()" [total]="total()" (cambia)="irPagina($event)" />
+</div>

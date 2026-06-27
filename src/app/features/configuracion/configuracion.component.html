@@ -1,0 +1,26 @@
+<div class="max-w-5xl space-y-5">
+  <div class="flex items-end justify-between gap-3"><div><h2 class="text-xl font-extrabold">Configuracion</h2><p class="text-sm text-neutral-500">Parametros de esta empresa.</p></div><button class="btn-ghost" (click)="cargar()">Refrescar</button></div>
+  @if (error()) { <div class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</div> }
+  @if (mensaje()) { <div class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">{{ mensaje() }}</div> }
+  @if (config; as c) {
+    <section class="card space-y-4 p-5">
+      <div class="flex items-center justify-between"><h3 class="font-bold">Banco</h3><span class="chip" [class]="c.banco.desdeBaseDatos ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'">{{ c.banco.desdeBaseDatos ? 'Base de datos' : 'Fallback appsettings' }}</span></div>
+      <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div><label class="label">Nombre</label><input class="input" [(ngModel)]="c.banco.nombre" /></div><div><label class="label">WebSite</label><input class="input" [(ngModel)]="c.banco.webSite" /></div>
+        <div class="md:col-span-2"><label class="label">Base URL Security</label><input class="input" [(ngModel)]="c.banco.baseUrlSecurity" /></div><div class="md:col-span-2"><label class="label">Base URL Banco</label><input class="input" [(ngModel)]="c.banco.baseUrlBanco" /></div>
+        <div><label class="label">Usuario getToken</label><input class="input" [(ngModel)]="c.banco.userName" /></div><div><label class="label">Password</label><input class="input" type="password" [(ngModel)]="c.banco.password" placeholder="Vacia = conservar" autocomplete="new-password" /></div>
+        <div><label class="label">Agente fallback</label><input class="input" [(ngModel)]="c.banco.agente" /></div><div><label class="label">Usuario fallback</label><input class="input" [(ngModel)]="c.banco.usuario" /></div>
+        <div><label class="label">IP override</label><input class="input" [(ngModel)]="c.banco.ipOverride" /></div><div><label class="label">Auth scheme</label><input class="input" [(ngModel)]="c.banco.authScheme" /></div>
+        <div><label class="label">Vigencia token (min)</label><input class="input" type="number" [(ngModel)]="c.banco.tokenVigenciaMinutos" /></div><div><label class="label">Timeout banco (seg)</label><input class="input" type="number" [(ngModel)]="c.banco.timeoutSegundos" /></div>
+      </div>
+    </section>
+    <section class="card space-y-4 p-5"><h3 class="font-bold">Reconciliacion</h3><div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div><label class="label">Intervalo inicial (seg)</label><input class="input" type="number" [(ngModel)]="c.reconciliacion.intervaloInicialSegundos" /></div><div><label class="label">Intervalo maximo (seg)</label><input class="input" type="number" [(ngModel)]="c.reconciliacion.intervaloMaximoSegundos" /></div><div><label class="label">Duracion maxima (min)</label><input class="input" type="number" [(ngModel)]="c.reconciliacion.maxDuracionMinutos" /></div><div><label class="label">Max. intentos</label><input class="input" type="number" [(ngModel)]="c.reconciliacion.maxIntentos" /></div><div><label class="label">Worker (seg)</label><input class="input" type="number" [(ngModel)]="c.reconciliacion.intervaloWorkerSegundos" /></div><div><label class="label">Lote</label><input class="input" type="number" [(ngModel)]="c.reconciliacion.lotePorCiclo" /></div>
+    </div></section>
+    <section class="card space-y-4 p-5"><h3 class="font-bold">Notificaciones</h3><div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div><label class="label">Worker (seg)</label><input class="input" type="number" [(ngModel)]="c.notificaciones.intervaloWorkerSegundos" /></div><div><label class="label">Lote</label><input class="input" type="number" [(ngModel)]="c.notificaciones.lotePorCiclo" /></div><div><label class="label">Max. intentos</label><input class="input" type="number" [(ngModel)]="c.notificaciones.maxIntentos" /></div><div><label class="label">Reintento (seg)</label><input class="input" type="number" [(ngModel)]="c.notificaciones.intervaloReintentoSegundos" /></div>
+    </div><label class="flex items-center gap-2 text-sm"><input type="checkbox" [(ngModel)]="c.notificaciones.enviarCorreoRechazo" /> Enviar correo de rechazo</label></section>
+    <section class="card space-y-3 p-5"><h3 class="font-bold">DataProtection</h3><div><label class="label">Ruta de llaves</label><input class="input" [(ngModel)]="c.dataProtection.keysPath" /></div><p class="text-xs text-amber-700">Requiere copiar el key ring existente y reiniciar la API.</p></section>
+    <button class="btn-primary" [disabled]="guardando()" (click)="guardar()">{{ guardando() ? 'Guardando...' : 'Guardar configuracion' }}</button>
+  } @else { <div class="card p-10 text-center text-neutral-400">{{ cargando() ? 'Cargando...' : 'Sin datos' }}</div> }
+</div>

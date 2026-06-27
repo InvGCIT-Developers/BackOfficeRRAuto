@@ -1,0 +1,45 @@
+<div class="space-y-4">
+  <div class="flex items-end justify-between gap-3">
+    <div>
+      <h2 class="text-xl font-extrabold">Correos</h2>
+      <p class="text-sm text-neutral-500">Cola de notificaciones por correo y su estado.</p>
+    </div>
+    <button class="btn-ghost" (click)="cargar()">↻ Refrescar</button>
+  </div>
+
+  <div class="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-3">
+    <div class="sm:col-span-2"><label class="label">Buscar (email)</label><input class="input" [(ngModel)]="texto" (keyup.enter)="primera()" placeholder="correo…" /></div>
+    <div><label class="label">Tipo</label><input class="input" [(ngModel)]="tipo" (keyup.enter)="primera()" placeholder="RetiroAprobado…" /></div>
+  </div>
+
+  @if (error()) { <div class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</div> }
+
+  <div class="card overflow-x-auto">
+    <table class="min-w-full text-sm">
+      <thead class="border-b border-neutral-200 bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-500">
+        <tr>
+          <th class="px-4 py-3">Email</th><th class="px-4 py-3">Tipo</th><th class="px-4 py-3">Estatus</th>
+          <th class="px-4 py-3 text-right">Monto</th><th class="px-4 py-3">Estado</th>
+          <th class="px-4 py-3 text-center">Intentos</th><th class="px-4 py-3">Creado</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-neutral-100">
+        @for (n of items(); track n.id) {
+          <tr class="hover:bg-neutral-50">
+            <td class="px-4 py-3">{{ n.emailDestino }}</td>
+            <td class="px-4 py-3 text-xs text-neutral-500">{{ n.tipo }}</td>
+            <td class="px-4 py-3">{{ n.estatus }}</td>
+            <td class="px-4 py-3 text-right font-semibold">{{ n.monto | number:'1.2-2' }}</td>
+            <td class="px-4 py-3"><span class="chip bg-neutral-100 text-neutral-700">{{ n.estadoNombre }}</span></td>
+            <td class="px-4 py-3 text-center">{{ n.intentos }}</td>
+            <td class="px-4 py-3 text-xs text-neutral-500">{{ n.fechaCreacion | date:'dd/MM HH:mm' }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7" class="px-4 py-10 text-center text-neutral-400">{{ cargando() ? 'Cargando…' : 'Sin resultados' }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador [pagina]="pagina()" [totalPaginas]="totalPaginas()" [total]="total()" (cambia)="irPagina($event)" />
+</div>

@@ -1,0 +1,57 @@
+<div class="max-w-3xl space-y-5">
+  <div>
+    <h2 class="text-xl font-extrabold">Procesamiento</h2>
+    <p class="text-sm text-neutral-500">Pausa, horario y parámetros del worker para esta empresa.</p>
+  </div>
+
+  @if (error()) { <div class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</div> }
+
+  @if (estado(); as e) {
+    <!-- Estado + interruptor -->
+    <div class="card flex items-center justify-between p-5">
+      <div class="flex items-center gap-4">
+        <span class="grid h-12 w-12 place-items-center rounded-xl text-2xl"
+              [class]="e.procesandoAhora ? 'bg-green-100 text-green-700' : 'bg-neutral-200 text-neutral-500'">
+          {{ e.procesandoAhora ? '▶' : '❚❚' }}
+        </span>
+        <div>
+          <div class="text-lg font-bold">{{ e.procesandoAhora ? 'Procesando' : (e.pausado ? 'En pausa' : 'Fuera de horario') }}</div>
+          <div class="text-sm text-neutral-500">
+            AutoProcesar: <b>{{ e.autoProcesar ? 'sí' : 'no' }}</b>
+            @if (e.horaInicio || e.horaFin) { · ventana {{ e.horaInicio || '00:00' }}–{{ e.horaFin || '24:00' }} }
+          </div>
+        </div>
+      </div>
+      @if (e.pausado) {
+        <button class="btn-primary" [disabled]="guardando()" (click)="reanudar()">Reanudar</button>
+      } @else {
+        <button class="btn-danger" [disabled]="guardando()" (click)="pausar()">Pausar</button>
+      }
+    </div>
+
+    <!-- Horario -->
+    <div class="card space-y-3 p-5">
+      <h3 class="font-bold">Ventana horaria</h3>
+      <p class="text-sm text-neutral-500">Solo procesa entre estas horas. Vacías = 24h. Soporta cruce de medianoche.</p>
+      <div class="flex flex-wrap items-end gap-3">
+        <div><label class="label">Inicio</label><input class="input w-32" type="time" [(ngModel)]="horaInicio" /></div>
+        <div><label class="label">Fin</label><input class="input w-32" type="time" [(ngModel)]="horaFin" /></div>
+        <button class="btn-primary" [disabled]="guardando()" (click)="guardarHorario()">Guardar horario</button>
+      </div>
+    </div>
+
+    <!-- Parámetros -->
+    <div class="card space-y-3 p-5">
+      <h3 class="font-bold">Parámetros</h3>
+      <p class="text-sm text-neutral-500">Vacío = hereda el valor global de appsettings. Lote 0 = todos.</p>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div><label class="label">Intervalo (seg)</label><input class="input" type="number" [(ngModel)]="intervalo" placeholder="global" /></div>
+        <div><label class="label">Lote por ciclo</label><input class="input" type="number" [(ngModel)]="lote" placeholder="global" /></div>
+        <div><label class="label">Máx. paralelo</label><input class="input" type="number" [(ngModel)]="paralelo" placeholder="global" /></div>
+      </div>
+      <button class="btn-primary" [disabled]="guardando()" (click)="guardarConfig()">Guardar parámetros</button>
+    </div>
+  } @else {
+    <div class="card p-10 text-center text-neutral-400">{{ cargando() ? 'Cargando…' : 'Sin datos' }}</div>
+  }
+</div>

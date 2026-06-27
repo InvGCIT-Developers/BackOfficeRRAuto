@@ -1,0 +1,60 @@
+<div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+  <!-- Crear -->
+  <div class="card space-y-3 p-5 lg:col-span-1">
+    <h3 class="font-bold">Nuevo usuario</h3>
+    <div><label class="label">Nombres</label><input class="input" [(ngModel)]="form.nombres" /></div>
+    <div><label class="label">Apellidos</label><input class="input" [(ngModel)]="form.apellidos" /></div>
+    <div><label class="label">Usuario</label><input class="input" [(ngModel)]="form.nombreUsuario" /></div>
+    <div><label class="label">Clave</label><input class="input" type="password" [(ngModel)]="form.clave" /></div>
+    <div><label class="label">Empresa</label><div class="chip bg-neutral-900 text-white">{{ site() }}</div></div>
+    <div><label class="label">Rol</label><select class="input" [(ngModel)]="form.rol"><option value="Operador">Operador</option><option value="Administrador">Administrador</option></select></div>
+    @if (msg()) { <div class="rounded-lg px-3 py-2 text-sm" [class]="ok() ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'">{{ msg() }}</div> }
+    <button class="btn-primary w-full" [disabled]="guardando()" (click)="crear()">{{ guardando() ? 'Creando…' : 'Crear usuario' }}</button>
+  </div>
+
+  <!-- Lista -->
+  <div class="card overflow-x-auto lg:col-span-2">
+    <div class="flex items-center justify-between px-4 py-3">
+      <h3 class="font-bold">Usuarios</h3>
+      <button class="btn-ghost px-3 py-1.5" (click)="cargar()">↻</button>
+    </div>
+    <table class="min-w-full text-sm">
+      <thead class="border-y border-neutral-200 bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-500">
+        <tr><th class="px-4 py-3">Usuario</th><th class="px-4 py-3">Nombre</th><th class="px-4 py-3">Rol</th><th class="px-4 py-3">Empresa</th><th class="px-4 py-3">Activo</th><th class="px-4 py-3">Creado</th><th class="px-4 py-3"></th></tr>
+      </thead>
+      <tbody class="divide-y divide-neutral-100">
+        @for (u of usuarios(); track u.id) {
+          <tr class="hover:bg-neutral-50">
+            <td class="px-4 py-3 font-medium">{{ '@' + u.nombreUsuario }}</td>
+            <td class="px-4 py-3">{{ u.nombres }} {{ u.apellidos }}</td>
+            <td class="px-4 py-3">{{ u.rol }}</td>
+            <td class="px-4 py-3"><span class="chip bg-neutral-900 text-white">{{ u.siteCodigo }}</span></td>
+            <td class="px-4 py-3">{{ u.activo ? 'Sí' : 'No' }}</td>
+            <td class="px-4 py-3 text-xs text-neutral-500">{{ u.fechaCreacion | date:'dd/MM/yyyy' }}</td>
+            <td class="px-4 py-3 text-right"><button class="btn-ghost px-3 py-1.5" (click)="abrirCambioClave(u)">Cambiar clave</button></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7" class="px-4 py-10 text-center text-neutral-400">{{ cargando() ? 'Cargando…' : 'Sin usuarios' }}</td></tr>
+        }
+      </tbody>
+    </table>
+
+    @if (usuarioClave(); as u) {
+      <div class="space-y-3 border-t border-neutral-200 bg-neutral-50 p-4">
+        <div>
+          <h4 class="font-bold">Cambiar clave de {{ '@' + u.nombreUsuario }}</h4>
+          <p class="text-xs text-neutral-500">Puede ser Operador o Administrador. Sus sesiones activas se cerrarán.</p>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div><label class="label">Nueva clave</label><input class="input" type="password" [(ngModel)]="nuevaClave" autocomplete="new-password" /></div>
+          <div><label class="label">Confirmar clave</label><input class="input" type="password" [(ngModel)]="confirmarClave" autocomplete="new-password" /></div>
+        </div>
+        @if (claveMsg()) { <div class="rounded-lg px-3 py-2 text-sm" [class]="claveOk() ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'">{{ claveMsg() }}</div> }
+        <div class="flex justify-end gap-2">
+          <button class="btn-ghost" [disabled]="guardandoClave()" (click)="cancelarCambioClave()">Cancelar</button>
+          <button class="btn-primary" [disabled]="guardandoClave()" (click)="actualizarClave()">{{ guardandoClave() ? 'Guardando…' : 'Actualizar clave' }}</button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

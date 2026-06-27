@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tema genérico blanco/negro. Más adelante: colores por site.
+   Cada clase usa solo utilidades de Tailwind (sin encadenar clases propias). */
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition
+           bg-neutral-900 text-white hover:bg-neutral-700
+           focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:ring-offset-2
+           disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition
+           bg-white text-neutral-900 ring-1 ring-inset ring-neutral-300 hover:bg-neutral-50
+           focus:outline-none focus:ring-2 focus:ring-neutral-900
+           disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition
+           bg-red-600 text-white hover:bg-red-500
+           focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2
+           disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .input {
+    @apply w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm
+           placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900;
+  }
+  .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-neutral-500; }
+  .card  { @apply rounded-xl border border-neutral-200 bg-white shadow-sm; }
+  .chip  { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+}
+
+::-webkit-scrollbar { height: 10px; width: 10px; }
+::-webkit-scrollbar-thumb { @apply rounded-full bg-neutral-300; }
+::-webkit-scrollbar-thumb:hover { @apply bg-neutral-400; }

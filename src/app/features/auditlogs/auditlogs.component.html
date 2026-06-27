@@ -1,0 +1,54 @@
+<div class="space-y-4">
+  <div class="flex items-end justify-between gap-3">
+    <div>
+      <h2 class="text-xl font-extrabold">Trazas</h2>
+      <p class="text-sm text-neutral-500">Llamadas al banco / wallet. Útil para soporte.</p>
+    </div>
+    <div class="flex gap-2">
+      <button class="btn-ghost" [disabled]="exportando()" (click)="exportar()">{{ exportando() ? 'Exportando…' : 'Exportar Excel' }}</button>
+      <button class="btn-ghost" (click)="cargar()">↻ Refrescar</button>
+    </div>
+  </div>
+
+  <div class="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-4">
+    <div><label class="label">Operación</label><input class="input" [(ngModel)]="operacion" (keyup.enter)="primera()" placeholder="CICuentas…" /></div>
+    <div><label class="label">HTTP</label><input class="input" type="number" [(ngModel)]="httpStatus" (change)="primera()" placeholder="400" /></div>
+    <div class="sm:col-span-2"><label class="label">Buscar (url/cuerpo)</label><input class="input" [(ngModel)]="texto" (keyup.enter)="primera()" placeholder="texto…" /></div>
+  </div>
+
+  @if (error()) { <div class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</div> }
+
+  <div class="card divide-y divide-neutral-100">
+    @for (l of items(); track l.id) {
+      <div class="px-4 py-3">
+        <div class="flex cursor-pointer items-center gap-3" (click)="toggle(l.id)">
+          <span class="chip {{ (l.httpStatus ?? 0) >= 200 && (l.httpStatus ?? 0) < 300 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
+            {{ l.httpStatus ?? '—' }}
+          </span>
+          <span class="w-16 font-mono text-xs text-neutral-500">{{ l.metodo }}</span>
+          <span class="font-medium">{{ l.operacion }}</span>
+          <span class="flex-1 truncate text-xs text-neutral-400" [title]="l.url">{{ l.url }}</span>
+          <span class="text-xs text-neutral-400">{{ l.duracionMs }} ms</span>
+          <span class="text-xs text-neutral-400">{{ l.fecha | date:'dd/MM HH:mm:ss' }}</span>
+          <span class="text-neutral-400">{{ abierto().has(l.id) ? '▾' : '▸' }}</span>
+        </div>
+        @if (abierto().has(l.id)) {
+          <div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div>
+              <div class="label">Request</div>
+              <pre class="max-h-60 overflow-auto rounded-lg bg-neutral-900 p-3 text-[11px] text-neutral-100">{{ l.requestBody || '—' }}</pre>
+            </div>
+            <div>
+              <div class="label">Response</div>
+              <pre class="max-h-60 overflow-auto rounded-lg bg-neutral-900 p-3 text-[11px] text-neutral-100">{{ l.responseBody || l.error || '—' }}</pre>
+            </div>
+          </div>
+        }
+      </div>
+    } @empty {
+      <div class="px-4 py-10 text-center text-neutral-400">{{ cargando() ? 'Cargando…' : 'Sin resultados' }}</div>
+    }
+  </div>
+
+  <app-paginador [pagina]="pagina()" [totalPaginas]="totalPaginas()" [total]="total()" (cambia)="irPagina($event)" />
+</div>
